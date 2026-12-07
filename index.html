@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cronofase · Diagnóstico & Bitácora Circadiana 7D</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --border: #d8e1e8;
+      --text: #16222f;
+      --text-muted: #526477;
+      --primary: #1b4965;
+      --primary-light: #e8f1f6;
+      --accent: #2a7f62;
+      --accent-light: #e7f4ef;
+      --warn: #b45309;
+      --warn-light: #fef3c7;
+      --danger: #9f1239;
+      --danger-light: #ffe4e6;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(22, 34, 47, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .volunteer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: #14374d; }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { background: #21664f; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Context Selector */
+    .context-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .context-bar-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .context-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+    .context-card:hover { border-color: var(--primary); }
+    .context-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .context-card strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .context-card span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .context-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 190px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-btn small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+    .card p.sub {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* CRONO Transfer Code Box */
+    .crono-code-box {
+      background: var(--primary-light);
+      border: 1.5px solid #9cc0d6;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 16px;
+    }
+    .crono-code-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .crono-badge-status {
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .crono-code-row {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0 8px;
+      flex-wrap: wrap;
+    }
+    .crono-code-input {
+      flex: 1;
+      min-width: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      padding: 9px 11px;
+      border: 1px solid #9cc0d6;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Diagnostic Questions */
+    .block-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+    .q-item {
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .q-item:last-child { border-bottom: none; }
+    .q-label {
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .q-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: var(--surface);
+    }
+    .opt-label:hover { background: var(--surface-alt); }
+    .opt-label input { margin-top: 3px; }
+    .opt-label.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+
+    /* Score Summary Box */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .metric-box .k {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .metric-box .v {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+    .metric-box .d {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 7-Day Log Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .progress-bar-wrap {
+      background: var(--surface-alt);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+      border: 1px solid var(--border);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      margin-top: 12px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* 24h Map */
+    .map-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .map-layout { grid-template-columns: 1fr; }
+    }
+
+    .bottleneck-card {
+      background: var(--accent-light);
+      border: 1px solid #b7dfd1;
+      border-radius: 10px;
+      padding: 15px 16px;
+      margin-top: 14px;
+    }
+    .bottleneck-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+    .bottleneck-card p {
+      margin: 4px 0;
+      font-size: 0.88rem;
+    }
+
+    .day-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+    .day-strip-label {
+      width: 54px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .timeline-24 {
+      flex: 1;
+      height: 22px;
+      background: #e9eef3;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-awake {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #dbeafe;
+    }
+    .bar-food {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      background: #2a7f62;
+      border-radius: 3px;
+      opacity: 0.85;
+    }
+    .dot-sun {
+      position: absolute;
+      top: 3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d97706;
+    }
+
+    /* Volunteer Gate Overlay */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 34, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .gate-overlay.hidden { display: none; }
+    .gate-card {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+    }
+    .gate-card h2 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 1.25rem;
+    }
+    .gate-card p {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .gate-field {
+      margin-bottom: 12px;
+    }
+    .gate-field label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .gate-field input[type="text"],
+    .gate-field input[type="email"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .checkbox-row {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 0.82rem;
+      color: var(--text);
+      margin: 12px 0 16px;
+    }
+    .checkbox-row input { margin-top: 3px; }
+
+    /* Copy fallback modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 34, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 560px;
+      width: 100%;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    .modal-box textarea {
+      width: 100%;
+      height: 220px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    @media print {
+      .no-print, .tabs, .context-bar, header .actions { display: none !important; }
+      .panel { display: block !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="volunteerGate" class="gate-overlay">
+    <div class="gate-card">
+      <h2>Bienvenido/a a Cronofase · Registro 7 Días</h2>
+      <p>Acceso directo para iniciar tu evaluación horaria. Indica tus datos básicos para identificar tu Mapa de 24 Horas.</p>
+      <div class="gate-field">
+        <label for="volName">Nombre o alias *</label>
+        <input type="text" id="volName" placeholder="Ej. Laura M." />
+      </div>
+      <div class="gate-field">
+        <label for="volEmail">Correo electrónico *</label>
+        <input type="email" id="volEmail" placeholder="tu@correo.com" />
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="volConsent" />
+        <span>Entiendo que Cronofase es una herramienta práctica de organización de hábitos, ritmos diarios y rutinas; no constituye consejo, diagnóstico ni prescripción médica.</span>
+      </label>
+      <div id="gateError" style="color:#9f1239; font-size:0.82rem; margin-bottom:10px; display:none;"></div>
+      <button id="gateSubmitBtn" type="button" class="btn btn-primary" style="width:100%;" onclick="enterVolunteerTrial()">Entrar a Cronofase</button>
+    </div>
+  </div>
+
+  <div id="copyModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px; color:var(--primary);">Texto listo para copiar</h3>
+      <p style="margin:0; font-size:0.84rem; color:var(--text-muted);">Selecciona el contenido (Ctrl+C / Cmd+C) y pégalo donde necesites.</p>
+      <textarea id="copyModalText" readonly></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-primary" onclick="selectAndCopyModal()">Seleccionar todo</button>
+        <button class="btn" onclick="closeCopyModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Cronofase · Sincronización Circadiana 7D</h1>
+        <p>Diagnóstico basal (IDC 0–54), bitácora diaria de baja fricción y Mapa de 24 Horas.</p>
+      </div>
+      <div class="actions no-print" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <span id="volunteerBadge" class="volunteer-badge">Perfil: —</span>
+        <button class="btn btn-sm" onclick="openVolunteerGate()">Editar datos</button>
+        <button class="btn btn-sm" onclick="resetAllData()">Reiniciar</button>
+      </div>
+    </header>
+
+    <div class="context-bar">
+      <span class="context-bar-label">Selecciona tu contexto actual (adapta la lectura y reglas del mapa)</span>
+      <div class="context-grid" id="contextGrid">
+        <div class="context-card active" data-ctx="general" onclick="setContext('general')">
+          <strong>1. Rutina Diurna General</strong>
+          <span>Horarios habituales de trabajo y descanso.</span>
+        </div>
+        <div class="context-card" data-ctx="femenina" onclick="setContext('femenina')">
+          <strong>2. Salud Femenina · Peri / Menopausia</strong>
+          <span>Termorregulación nocturna, calma y longevidad.</span>
+        </div>
+        <div class="context-card" data-ctx="deporte" onclick="setContext('deporte')">
+          <strong>3. Rendimiento Deportivo y Fitness</strong>
+          <span>Franja de sesión, energía y recuperación.</span>
+        </div>
+        <div class="context-card" data-ctx="turnos" onclick="setContext('turnos')">
+          <strong>4. Turnos / Horarios Variables</strong>
+          <span>Contraste luz/oscuridad sin rigidez horaria.</span>
+        </div>
+      </div>
+      <div class="context-note" id="contextNote"></div>
+    </div>
+
+    <div class="tabs no-print">
+      <button class="tab-btn active" onclick="switchTab('diag', this)">
+        1. Diagnóstico Inicial (0–54)
+        <small>12 preguntas · 3 minutos</small>
+      </button>
+      <button class="tab-btn" onclick="switchTab('log', this)">
+        2. Bitácora de 7 Días
+        <small>&lt; 60 segundos al día</small>
+      </button>
+      <button class="tab-btn" onclick="switchTab('map', this)">
+        3. Mapa de 24h y Ajuste Semanal
+        <small>Cuello de botella + 1 regla práctica</small>
+      </button>
+    </div>
+
+    <section id="panel-diag" class="panel active">
+      <div class="card">
+        <h2>Cuestionario Basal de Desfase Circadiano (12 ítems)</h2>
+        <p class="sub">Responde pensando en tus últimas 2 semanas habituales. Cada ítem puntúa de 0,0 (alineación óptima) a 4,5 (máxima fricción horaria).</p>
+        <div id="questionsContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>Resultado Basal (IDC 0–54) y Prioridad de Semana 1</h2>
+        <div class="score-grid" id="diagSummaryGrid"></div>
+        <div class="bottleneck-card" id="diagPriorityBox"></div>
+      </div>
+    </section>
+
+    <section id="panel-log" class="panel">
+      <div class="card">
+        <h2>Registro Diario Ligero (7 Días)</h2>
+        <p class="sub">Objetivo de validación: completar al menos <strong>5 de 7 días</strong> (a partir del 5.º día se activa tu código privado <code>CRONO-...</code> para Fase 2). Selecciona el día y guarda en menos de 1 minuto.</p>
+
+        <div style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600;">
+            <span>Adherencia semanal</span>
+            <span id="adherenceText">0 / 7 días registrados</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="adherenceBar" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="logDay">Día de registro</label>
+            <select id="logDay" onchange="loadDayIntoForm()">
+              <option value="1">Día 1 (Lunes / Inicio)</option>
+              <option value="2">Día 2</option>
+              <option value="3">Día 3</option>
+              <option value="4">Día 4</option>
+              <option value="5">Día 5</option>
+              <option value="6">Día 6 (Fin de semana / Libre)</option>
+              <option value="7">Día 7 (Fin de semana / Libre)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="logWake">1. Hora de despertar</label>
+            <input type="time" id="logWake" value="07:15" />
+          </div>
+          <div class="field">
+            <label for="logSun">2. Luz natural (1ª hora)</label>
+            <select id="logSun">
+              <option value="0">0 min (interior)</option>
+              <option value="10">&lt; 15 min</option>
+              <option value="22" selected>15–30 min</option>
+              <option value="40">&gt; 30 min exterior</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="logFirstMeal">3a. Primera comida (kcal)</label>
+            <input type="time" id="logFirstMeal" value="08:30" />
+          </div>
+          <div class="field">
+            <label for="logLastMeal">3b. Última comida / cierre</label>
+            <input type="time" id="logLastMeal" value="21:00" />
+          </div>
+          <div class="field">
+            <label for="logMoveSlot">4a. Franja de movimiento</label>
+            <select id="logMoveSlot">
+              <option value="Mañana">Mañana</option>
+              <option value="Tarde" selected>Tarde</option>
+              <option value="Noche">Noche</option>
+              <option value="Ninguno">Sin sesión hoy</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="logMoveInt">4b. Intensidad del esfuerzo</label>
+            <select id="logMoveInt">
+              <option value="Suave">Suave / Paseo</option>
+              <option value="Moderada" selected>Moderada</option>
+              <option value="Intensa">Intensa</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="logBed">5a. Hora de acostarse</label>
+            <input type="time" id="logBed" value="23:30" />
+          </div>
+          <div class="field">
+            <label for="logScreens">5b. Luz intensa / pantallas &lt;60m antes</label>
+            <select id="logScreens">
+              <option value="No" selected>No</option>
+              <option value="Sí">Sí</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="logEnergy">6. Energía y foco diurno (1–5)</label>
+            <select id="logEnergy">
+              <option value="1">1 · Muy baja / dispersa</option>
+              <option value="2">2 · Baja</option>
+              <option value="3">3 · Aceptable</option>
+              <option value="4" selected>4 · Buena y estable</option>
+              <option value="5">5 · Muy alta y sostenida</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="logSleepQ">7. Calidad de sueño percibida (1–5)</label>
+            <select id="logSleepQ">
+              <option value="1">1 · Muy fragmentado / agotado</option>
+              <option value="2">2 · Regular</option>
+              <option value="3">3 · Correcto</option>
+              <option value="4" selected>4 · Reparador</option>
+              <option value="5">5 · Muy profundo y reparador</option>
+            </select>
+          </div>
+
+          <div class="field ctx-extra ctx-femenina" style="display:none;">
+            <label for="logThermal">Extra · Despertares térmicos / sofocos</label>
+            <select id="logThermal">
+              <option value="No">No</option>
+              <option value="Leves">Leves (sin romper descanso)</option>
+              <option value="Frecuentes">Frecuentes / interrumpen sueño</option>
+            </select>
+          </div>
+          <div class="field ctx-extra ctx-femenina" style="display:none;">
+            <label for="logCalm">Extra · Tono autonómico / calma (1–5)</label>
+            <select id="logCalm">
+              <option value="1">1 · Muy reactiva / tensa</option>
+              <option value="2">2 · Inquieta</option>
+              <option value="3" selected>3 · Equilibrada</option>
+              <option value="4">4 · Serena y estable</option>
+              <option value="5">5 · Calma plena</option>
+            </select>
+          </div>
+
+          <div class="field ctx-extra ctx-deporte" style="display:none;">
+            <label for="logSportType">Extra · Tipo de sesión</label>
+            <select id="logSportType">
+              <option value="Fuerza">Fuerza</option>
+              <option value="Cardio">Cardio / Resistencia</option>
+              <option value="Mixto">Mixto / Competición</option>
+              <option value="Descanso">Descanso activo</option>
+            </select>
+          </div>
+          <div class="field ctx-extra ctx-deporte" style="display:none;">
+            <label for="logSportReady">Extra · Disponibilidad en sesión (1–5)</label>
+            <select id="logSportReady">
+              <option value="1">1 · Pesadez / sin chispa</option>
+              <option value="2">2 · Justa</option>
+              <option value="3" selected>3 · Normal</option>
+              <option value="4">4 · Buena respuesta</option>
+              <option value="5">5 · Óptima</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-accent" onclick="saveDayLog()">Guardar día en bitácora</button>
+          <span id="saveFeedback" style="font-size:0.85rem; color:var(--accent); font-weight:600; align-self:center;"></span>
+        </div>
+
+        <div id="cronoCodeLogBox" class="crono-code-box" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Resumen de los 7 Días Registrados</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Día</th>
+                <th>Despertar</th>
+                <th>Luz 1ªh</th>
+                <th>Ventana Comidas</th>
+                <th>Movimiento</th>
+                <th>Acostarse</th>
+                <th>Energía / Sueño</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-map" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">Mapa de 24 Horas y Regla de Ajuste</h2>
+            <p class="sub" style="margin:2px 0 0;">Síntesis por medianas reales de tus días registrados.</p>
+          </div>
+          <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-accent" onclick="sendReportByEmail()">Enviar informe por correo</button>
+            <button class="btn btn-primary" onclick="copyFullReport()">Copiar informe</button>
+            <button class="btn" onclick="printCleanReport()">Imprimir / PDF</button>
+          </div>
+        </div>
+
+        <div class="score-grid" id="mapMetricsGrid"></div>
+
+        <div class="map-layout" style="margin-top:18px;">
+          <div style="text-align:center; background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <strong style="font-size:0.86rem; color:var(--primary); display:block; margin-bottom:8px;">Reloj Circadiano Mediano (24h)</strong>
+            <svg id="clockSvg" width="260" height="260" viewBox="0 0 260 260"></svg>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:6px;">
+              <span style="color:#1b4965; font-weight:700;">■</span> Vigilia &nbsp;
+              <span style="color:#2a7f62; font-weight:700;">■</span> Ventana comidas &nbsp;
+              <span style="color:#d97706; font-weight:700;">●</span> Luz matinal
+            </div>
+          </div>
+
+          <div>
+            <strong style="font-size:0.9rem; color:var(--primary); display:block; margin-bottom:10px;">Comparativa lineal de los 7 días (00:00 → 24:00)</strong>
+            <div id="sevenDayStrips"></div>
+          </div>
+        </div>
+
+        <div class="bottleneck-card" id="mapBottleneckBox"></div>
+        <div id="cronoCodeMapBox" class="crono-code-box" style="display:none;"></div>
+        <div id="contextLongevityBox" style="margin-top:14px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TARGET_EMAIL = "circadianlifebalance@gmail.com";
+
+    const CONTEXT_INFO = {
+      general: {
+        name: "Rutina Diurna General",
+        note: "Enfoque base: alinea luz natural matinal, ventana alimentaria diurna y regularidad entre días laborables y libres."
+      },
+      femenina: {
+        name: "Salud Femenina · Perimenopausia y Menopausia",
+        note: "Apoyo cronobiológico complementario (no sustituye seguimiento médico/ginecológico). No penaliza noches interrumpidas por calor/despertares y prioriza margen térmico nocturno, calma autonómica y continuidad de fuerza."
+      },
+      deporte: {
+        name: "Rendimiento Deportivo y Fitness",
+        note: "Ámbito de rendimiento y recuperación (no clínico). Cruza la franja y tipo de entrenamiento con la luz matinal, el cierre de cena post-entreno y la calidad del descanso."
+      },
+      turnos: {
+        name: "Turnos / Horarios Variables",
+        note: "Adaptado a agendas cambiantes: evita reglas rígidas de reloj fijo y prioriza contraste lumínico al iniciar la vigilia activa y margen digestivo antes de cada bloque de sueño."
+      }
+    };
+
+    const QUESTIONS = [
+      { id: 1, block: "luz", text: "1. Primera exposición a luz exterior / natural tras despertar", opts: ["Menos de 15 min", "Entre 15 y 45 min", "Entre 45 min y 2 h", "Más de 2 h o casi nunca"] },
+      { id: 2, block: "luz", text: "2. Desplazamiento de la hora de despertar en días libres / fin de semana", opts: ["Menos de 30 min", "30 a 60 min", "60 a 120 min", "Más de 2 horas"] },
+      { id: 3, block: "luz", text: "3. Luz artificial intensa o pantallas en las 2 horas previas a dormir", opts: ["Casi nunca", "1–2 noches/semana", "3–4 noches/semana", "Casi todas las noches"] },
+      { id: 4, block: "com", text: "4. Variabilidad en la hora de tu primera comida con calorías", opts: ["Menos de 30 min", "30 a 60 min", "60 a 120 min", "Más de 2 horas"] },
+      { id: 5, block: "com", text: "5. Distancia habitual entre tu última comida/picoteo y acostarte", opts: ["Más de 3 horas", "2 a 3 horas", "1 a 2 horas", "Menos de 1 hora"] },
+      { id: 6, block: "com", text: "6. Frecuencia de cenas tardías o comidas pesadas por la noche", opts: ["Nunca o casi nunca", "1–2 días/semana", "3–4 días/semana", "5 o más días/semana"] },
+      { id: 7, block: "mov", text: "7. Estabilidad de la franja horaria en la que haces esfuerzo físico", opts: ["Muy estable", "Algo variable", "Muy variable", "Sin patrón definido"] },
+      { id: 8, block: "mov", text: "8. Bajón brusco de energía, niebla mental o somnolencia diurna", opts: ["Casi nunca", "1–2 días/semana", "3–4 días/semana", "Casi todos los días"] },
+      { id: 9, block: "mov", text: "9. Cafeína o estimulantes en las 8–10 horas previas a dormir", opts: ["Nunca", "Ocasional (1–2 días)", "Frecuente (3–4 días)", "Casi todos los días"] },
+      { id: 10, block: "sue", text: "10. Facilidad para conciliar y mantener el sueño continuo", opts: ["Rápido y continuo", "Algún despertar breve", "Cuesta dormir o varios cortes", "Muy difícil o fragmentado"] },
+      { id: 11, block: "sue", text: "11. Sensación de recuperación en los primeros 20 min tras despertar", opts: ["Despejado/a y descansado/a", "Aceptable en pocos minutos", "Pesadez moderada", "Agotado/a o aturdido/a"] },
+      { id: 12, block: "sue", text: "12. Desfase percibido entre tu reloj natural y tus horarios reales", opts: ["Muy alineado", "Ligero ajuste forzado", "Bastante forzado", "Totalmente a contrarreloj"] }
+    ];
+
+    const DEFAULT_STATE = {
+      volunteer: null,
+      context: "general",
+      answers: { 1: 1.5, 2: 1.5, 3: 3.0, 4: 1.5, 5: 1.5, 6: 1.5, 7: 1.5, 8: 1.5, 9: 1.5, 10: 1.5, 11: 1.5, 12: 1.5 },
+      logs: {}
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("cronofase_mvp_v3");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            answers: { ...DEFAULT_STATE.answers, ...(parsed.answers || {}) },
+            logs: parsed.logs && typeof parsed.logs === "object" ? parsed.logs : {}
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("cronofase_mvp_v3", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function encodeBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function generateCronoTransferCode() {
+      const entries = Object.values(state.logs).sort((a, b) => a.day - b.day);
+      if (entries.length < 5) return null;
+
+      const diag = getDiagnosticScores();
+      const an = compute24hAnalysis();
+
+      const payload = {
+        v: 1,
+        src: "cronofase-f1",
+        createdAt: new Date().toISOString().slice(0, 10),
+        volunteer: state.volunteer ? { name: state.volunteer.name, email: state.volunteer.email } : null,
+        context: state.context,
+        idc: {
+          total: Number(diag.total.toFixed(1)),
+          level: diag.level,
+          luz: Number(diag.luz.toFixed(1)),
+          com: Number(diag.com.toFixed(1)),
+          mov: Number(diag.mov.toFixed(1)),
+          sue: Number(diag.sue.toFixed(1)),
+          priorityKey: diag.priority.key,
+          priorityLabel: diag.priority.label
+        },
+        answers: state.answers,
+        daysCount: entries.length,
+        medians: an ? {
+          wake: minsToTime(an.medWake),
+          firstMeal: minsToTime(an.medFirst),
+          lastMeal: minsToTime(an.medLast),
+          bed: minsToTime(an.medBed),
+          wakeSpreadMin: Math.round(an.wakeSpread),
+          feedWindowH: Number(an.feedWindowH.toFixed(1)),
+          dinnerToBedH: Number(an.dinnerToBedH.toFixed(1)),
+          avgEnergy: Number(an.avgEnergy.toFixed(1)),
+          avgSleep: Number(an.avgSleep.toFixed(1)),
+          bottleneck: an.bottleneck,
+          rule: an.rule
+        } : null,
+        logs: entries
+      };
+
+      return "CRONO-" + encodeBase64Url(JSON.stringify(payload));
+    }
+
+    function renderCronoCodeBoxes() {
+      const code = generateCronoTransferCode();
+      const logBox = document.getElementById("cronoCodeLogBox");
+      const mapBox = document.getElementById("cronoCodeMapBox");
+
+      if (!code) {
+        if (logBox) { logBox.style.display = "none"; logBox.innerHTML = ""; }
+        if (mapBox) { mapBox.style.display = "none"; mapBox.innerHTML = ""; }
+        return;
+      }
+
+      const count = Object.keys(state.logs).length;
+      const isComplete = count >= 7;
+      const badgeTxt = isComplete ? "Semana completa (7/7 días)" : `Muestra válida (${count}/7 días)`;
+      const hintTxt = isComplete
+        ? "Has completado los 7 días. Copia y guarda este código privado antes de cerrar la pestaña: es la llave para importar tu huella en Cronofase Fase 2."
+        : `Ya tienes ${count} días registrados y tu código privado está listo. Si añades los días restantes hasta completar los 7, el código se actualizará automáticamente.`;
+
+      const buildInner = (suffix) => `
+        <h3>
+          <span>Tu código privado para Cronofase Fase 2</span>
+          <span class="crono-badge-status">${badgeTxt}</span>
+        </h3>
+        <p style="margin:0 0 8px; font-size:0.84rem; color:var(--text);">${hintTxt}</p>
+        <div class="crono-code-row">
+          <input type="text" id="cronoCodeInput_${suffix}" class="crono-code-input" readonly value="${code}" onclick="this.select()" />
+          <button type="button" class="btn btn-primary" onclick="copyCronoCode('${suffix}')">Copiar código CRONO</button>
+        </div>
+        <div id="cronoCopyMsg_${suffix}" style="font-size:0.8rem; color:var(--accent); font-weight:600;"></div>
+      `;
+
+      if (logBox) {
+        logBox.style.display = "block";
+        logBox.innerHTML = buildInner("log");
+      }
+      if (mapBox) {
+        mapBox.style.display = "block";
+        mapBox.innerHTML = buildInner("map");
+      }
+    }
+
+    async function copyCronoCode(suffix) {
+      const code = generateCronoTransferCode();
+      if (!code) return;
+      const msgEl = document.getElementById("cronoCopyMsg_" + suffix);
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(code);
+          if (msgEl) msgEl.textContent = "✓ Código CRONO-... copiado al portapapeles. Guárdalo en un lugar seguro.";
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const inp = document.getElementById("cronoCodeInput_" + suffix);
+        if (inp) {
+          inp.focus();
+          inp.select();
+          const ok = document.execCommand("copy");
+          if (ok) {
+            if (msgEl) msgEl.textContent = "✓ Código CRONO-... copiado al portapapeles. Guárdalo en un lugar seguro.";
+            return;
+          }
+        }
+      } catch (e) {}
+
+      document.getElementById("copyModalText").value = code;
+      document.getElementById("copyModal").classList.add("open");
+    }
+
+    function checkVolunteerGate() {
+      const gate = document.getElementById("volunteerGate");
+      const badge = document.getElementById("volunteerBadge");
+      if (state.volunteer && state.volunteer.name && state.volunteer.email) {
+        if (gate) gate.classList.add("hidden");
+        if (badge) badge.textContent = "Perfil: " + state.volunteer.name;
+      } else {
+        if (gate) gate.classList.remove("hidden");
+      }
+    }
+
+    function openVolunteerGate() {
+      if (state.volunteer) {
+        document.getElementById("volName").value = state.volunteer.name || "";
+        document.getElementById("volEmail").value = state.volunteer.email || "";
+        document.getElementById("volConsent").checked = true;
+      }
+      document.getElementById("gateError").style.display = "none";
+      document.getElementById("volunteerGate").classList.remove("hidden");
+    }
+
+    function notifyRegistrationEmail(name, email, joinedAt) {
+      try {
+        fetch(`https://formsubmit.co/ajax/${encodeURIComponent(TARGET_EMAIL)}`, {
+          method: "POST",
+          keepalive: true,
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `Nuevo registro Cronofase: ${name}`,
+            _template: "table",
+            _captcha: "false",
+            Nombre_o_Alias: name,
+            Correo_Participante: email,
+            Fecha_Registro: joinedAt,
+            Proyecto: "Cronofase · Sincronización Circadiana 7D"
+          })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function enterVolunteerTrial() {
+      const nameEl = document.getElementById("volName");
+      const emailEl = document.getElementById("volEmail");
+      const consentEl = document.getElementById("volConsent");
+      const err = document.getElementById("gateError");
+      const gate = document.getElementById("volunteerGate");
+      const badge = document.getElementById("volunteerBadge");
+
+      const name = (nameEl ? nameEl.value : "").trim();
+      const email = (emailEl ? emailEl.value : "").trim();
+      const consent = consentEl ? Boolean(consentEl.checked) : true;
+
+      if (err) {
+        err.style.display = "none";
+        err.textContent = "";
+      }
+
+      if (!name) {
+        if (err) {
+          err.textContent = "Por favor, indica tu nombre o alias.";
+          err.style.display = "block";
+        }
+        return;
+      }
+      if (!email || !email.includes("@")) {
+        if (err) {
+          err.textContent = "Por favor, indica un correo electrónico válido.";
+          err.style.display = "block";
+        }
+        return;
+      }
+      if (!consent) {
+        if (err) {
+          err.textContent = "Marca la casilla de confirmación antes de pulsar Entrar a Cronofase.";
+          err.style.display = "block";
+        }
+        return;
+      }
+
+      const prevVol = state.volunteer;
+      const isNewOrChanged = !prevVol || prevVol.email !== email || prevVol.name !== name;
+      const joinedAt = new Date().toISOString().slice(0, 10);
+
+      state.volunteer = { name, email, joinedAt };
+      saveState();
+
+      if (badge) badge.textContent = "Perfil: " + name;
+      if (gate) gate.classList.add("hidden");
+
+      if (isNewOrChanged) {
+        notifyRegistrationEmail(name, email, joinedAt);
+      }
+
+      try {
+        renderAll();
+      } catch (e) {
+        if (gate) gate.classList.add("hidden");
+      }
+    }
+
+    function setContext(ctx) {
+      if (!CONTEXT_INFO[ctx]) ctx = "general";
+      state.context = ctx;
+      saveState();
+      document.querySelectorAll(".context-card").forEach(el => {
+        el.classList.toggle("active", el.dataset.ctx === ctx);
+      });
+      document.getElementById("contextNote").textContent = CONTEXT_INFO[ctx].note;
+      document.querySelectorAll(".ctx-extra").forEach(el => el.style.display = "none");
+      if (ctx === "femenina") {
+        document.querySelectorAll(".ctx-femenina").forEach(el => el.style.display = "block");
+      } else if (ctx === "deporte") {
+        document.querySelectorAll(".ctx-deporte").forEach(el => el.style.display = "block");
+      }
+      renderLogsTable();
+      renderMapAndRules();
+      renderCronoCodeBoxes();
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + tabId).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+      if (tabId === "map") renderMapAndRules();
+      renderCronoCodeBoxes();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      const blocks = [
+        { key: "luz", title: "Bloque A · Luz y anclaje matinal (0–13,5 pts)" },
+        { key: "com", title: "Bloque B · Ventana de comidas y metabolismo (0–13,5 pts)" },
+        { key: "mov", title: "Bloque C · Movimiento, esfuerzo y alerta diurna (0–13,5 pts)" },
+        { key: "sue", title: "Bloque D · Sueño y transición nocturna (0–13,5 pts)" }
+      ];
+
+      let html = "";
+      blocks.forEach(b => {
+        const qs = QUESTIONS.filter(q => q.block === b.key);
+        const subScore = qs.reduce((acc, q) => acc + Number(state.answers[q.id] || 0), 0);
+        html += `<div class="block-title"><span>${b.title}</span><span>${subScore.toFixed(1)} / 13,5</span></div>`;
+        qs.forEach(q => {
+          const curVal = Number(state.answers[q.id] || 0);
+          html += `<div class="q-item"><span class="q-label">${q.text}</span><div class="q-options">`;
+          q.opts.forEach((optText, idx) => {
+            const val = idx * 1.5;
+            const sel = curVal === val ? "selected" : "";
+            html += `
+              <label class="opt-label ${sel}">
+                <input type="radio" name="q_${q.id}" value="${val}" ${curVal === val ? "checked" : ""} onchange="updateAnswer(${q.id}, ${val})" />
+                <span>${optText} <small style="color:var(--text-muted);">(${val.toFixed(1)})</small></span>
+              </label>`;
+          });
+          html += `</div></div>`;
+        });
+      });
+      container.innerHTML = html;
+      renderDiagnosticSummary();
+    }
+
+    function updateAnswer(qId, val) {
+      state.answers[qId] = val;
+      saveState();
+      renderQuestions();
+      renderMapAndRules();
+      renderCronoCodeBoxes();
+    }
+
+    function getDiagnosticScores() {
+      const sumBlock = (key) => QUESTIONS.filter(q => q.block === key).reduce((s, q) => s + Number(state.answers[q.id] || 0), 0);
+      const luz = sumBlock("luz");
+      const com = sumBlock("com");
+      const mov = sumBlock("mov");
+      const sue = sumBlock("sue");
+      const total = luz + com + mov + sue;
+
+      let level = "Bajo / Alineado";
+      let desc = "Buena estabilidad horaria; foco en mantener consistencia.";
+      if (total >= 42) {
+        level = "Muy alto / Disperso";
+        desc = "Fuerte desajuste horario; prioriza un único ancla base durante 7 días.";
+      } else if (total >= 28.5) {
+        level = "Alto";
+        desc = "Varios anclas compiten entre sí; conviene enfocarse en una sola palanca.";
+      } else if (total >= 15) {
+        level = "Moderado";
+        desc = "Existen 1–2 puntos de fuga claros fáciles de corregir en 7 días.";
+      }
+
+      const ranked = [
+        { key: "luz", label: "Luz y anclaje matinal", score: luz, rank: 1, action: "Asegurar 15–30 min de luz exterior en los primeros 45 min tras despertar y estabilizar la hora de levantarte." },
+        { key: "sue", label: "Sueño y transición nocturna", score: sue, rank: 2, action: "Proteger los últimos 45 min antes de acostarte sin luz intensa ni pantallas brillantes." },
+        { key: "com", label: "Ventana de comidas y metabolismo", score: com, rank: 3, action: "Dejar al menos 2,5–3 horas entre la última ingesta y la hora de acostarte." },
+        { key: "mov", label: "Movimiento, esfuerzo y alerta", score: mov, rank: 4, action: "Ubicar el esfuerzo físico principal en una franja diurna estable y cortar cafeína 9 h antes de dormir." }
+      ].sort((a, b) => (b.score - a.score) || (a.rank - b.rank));
+
+      return { luz, com, mov, sue, total, level, desc, priority: ranked[0] };
+    }
+
+    function renderDiagnosticSummary() {
+      const s = getDiagnosticScores();
+      document.getElementById("diagSummaryGrid").innerHTML = `
+        <div class="metric-box">
+          <div class="k">Índice Desfase (IDC)</div>
+          <div class="v">${s.total.toFixed(1)} <span style="font-size:0.85rem; font-weight:500;">/ 54</span></div>
+          <div class="d"><strong>${s.level}</strong></div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Luz y Anclaje</div>
+          <div class="v">${s.luz.toFixed(1)} <span style="font-size:0.85rem;">/ 13,5</span></div>
+          <div class="d">Señal matinal y despertar</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Comidas / Metabolismo</div>
+          <div class="v">${s.com.toFixed(1)} <span style="font-size:0.85rem;">/ 13,5</span></div>
+          <div class="d">Ventana de ingesta</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Sueño y Cierre</div>
+          <div class="v">${s.sue.toFixed(1)} <span style="font-size:0.85rem;">/ 13,5</span></div>
+          <div class="d">Recuperación y cronotipo</div>
+        </div>
+      `;
+      document.getElementById("diagPriorityBox").innerHTML = `
+        <h3>Prioridad sugerida para Semana 1: ${s.priority.label} (${s.priority.score.toFixed(1)} / 13,5)</h3>
+        <p>${s.desc}</p>
+        <p><strong>Acción única recomendada:</strong> ${s.priority.action}</p>
+      `;
+    }
+
+    function loadDayIntoForm() {
+      const d = document.getElementById("logDay").value;
+      const entry = state.logs[d];
+      if (!entry) return;
+      document.getElementById("logWake").value = entry.wake || "07:15";
+      document.getElementById("logSun").value = String(entry.sun ?? 22);
+      document.getElementById("logFirstMeal").value = entry.firstMeal || "08:30";
+      document.getElementById("logLastMeal").value = entry.lastMeal || "21:00";
+      document.getElementById("logMoveSlot").value = entry.moveSlot || "Tarde";
+      document.getElementById("logMoveInt").value = entry.moveInt || "Moderada";
+      document.getElementById("logBed").value = entry.bed || "23:30";
+      document.getElementById("logScreens").value = entry.screens || "No";
+      document.getElementById("logEnergy").value = String(entry.energy || 4);
+      document.getElementById("logSleepQ").value = String(entry.sleepQ || 4);
+      document.getElementById("logThermal").value = entry.thermal || "No";
+      document.getElementById("logCalm").value = String(entry.calm || 3);
+      document.getElementById("logSportType").value = entry.sportType || "Fuerza";
+      document.getElementById("logSportReady").value = String(entry.sportReady || 3);
+    }
+
+    function saveDayLog() {
+      const d = document.getElementById("logDay").value;
+      state.logs[d] = {
+        day: Number(d),
+        wake: document.getElementById("logWake").value,
+        sun: Number(document.getElementById("logSun").value),
+        firstMeal: document.getElementById("logFirstMeal").value,
+        lastMeal: document.getElementById("logLastMeal").value,
+        moveSlot: document.getElementById("logMoveSlot").value,
+        moveInt: document.getElementById("logMoveInt").value,
+        bed: document.getElementById("logBed").value,
+        screens: document.getElementById("logScreens").value,
+        energy: Number(document.getElementById("logEnergy").value),
+        sleepQ: Number(document.getElementById("logSleepQ").value),
+        thermal: document.getElementById("logThermal").value,
+        calm: Number(document.getElementById("logCalm").value),
+        sportType: document.getElementById("logSportType").value,
+        sportReady: Number(document.getElementById("logSportReady").value)
+      };
+      saveState();
+      renderLogsTable();
+      renderMapAndRules();
+      renderCronoCodeBoxes();
+      const count = Object.keys(state.logs).length;
+      const fb = document.getElementById("saveFeedback");
+      fb.textContent = count >= 5
+        ? `✓ Día ${d} guardado. Código CRONO-... actualizado abajo.`
+        : `✓ Día ${d} guardado correctamente.`;
+      setTimeout(() => { fb.textContent = ""; }, 3000);
+    }
+
+    function deleteDayLog(d) {
+      delete state.logs[d];
+      saveState();
+      renderLogsTable();
+      renderMapAndRules();
+      renderCronoCodeBoxes();
+    }
+
+    function renderLogsTable() {
+      const keys = Object.keys(state.logs).map(Number).sort((a, b) => a - b);
+      document.getElementById("adherenceText").textContent = `${keys.length} / 7 días registrados ${keys.length >= 5 ? "· Objetivo cumplido · Código CRONO disponible" : ""}`;
+      document.getElementById("adherenceBar").style.width = `${Math.round((keys.length / 7) * 100)}%`;
+
+      const tbody = document.getElementById("logsTableBody");
+      if (keys.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--text-muted); text-align:center; padding:16px;">Aún no has guardado ningún día. Completa el formulario superior para iniciar tu bitácora de 7 días.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = keys.map(k => {
+        const r = state.logs[k];
+        const sunTxt = r.sun === 0 ? "0 min" : r.sun === 10 ? "<15 min" : r.sun === 22 ? "15–30 min" : ">30 min";
+        let extraBadge = "";
+        if (state.context === "femenina" && r.thermal) {
+          extraBadge = `<br><small style="color:var(--text-muted);">Térmico: ${r.thermal} · Calma ${r.calm}/5</small>`;
+        } else if (state.context === "deporte" && r.sportType) {
+          extraBadge = `<br><small style="color:var(--text-muted);">${r.sportType} · Disp. ${r.sportReady}/5</small>`;
+        }
+        return `
+          <tr>
+            <td><strong>Día ${r.day}</strong></td>
+            <td>${r.wake}</td>
+            <td>${sunTxt}</td>
+            <td>${r.firstMeal} – ${r.lastMeal}</td>
+            <td>${r.moveSlot} (${r.moveInt})${extraBadge}</td>
+            <td>${r.bed} ${r.screens === "Sí" ? "· 💡" : ""}</td>
+            <td>E: ${r.energy}/5 · S: ${r.sleepQ}/5</td>
+            <td>
+              <button class="btn btn-sm" onclick="document.getElementById('logDay').value='${r.day}'; loadDayIntoForm();">Editar</button>
+              <button class="btn btn-sm" onclick="deleteDayLog(${r.day})">×</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function timeToMins(t) {
+      if (!t || !t.includes(":")) return 480;
+      const [h, m] = t.split(":").map(Number);
+      return (Number.isFinite(h) ? h : 8) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+    function minsToTime(m) {
+      const norm = ((Math.round(m) % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(norm / 60)).padStart(2, "0");
+      const mm = String(norm % 60).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+    function median(arr) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    function compute24hAnalysis() {
+      const entries = Object.values(state.logs).sort((a, b) => a.day - b.day);
+      if (entries.length === 0) return null;
+
+      const wakes = entries.map(e => timeToMins(e.wake));
+      const firstMeals = entries.map(e => timeToMins(e.firstMeal));
+      const lastMeals = entries.map(e => timeToMins(e.lastMeal));
+      const beds = entries.map(e => {
+        let m = timeToMins(e.bed);
+        if (m < 360) m += 1440;
+        return m;
+      });
+
+      const medWake = median(wakes);
+      const medFirst = median(firstMeals);
+      const medLast = median(lastMeals);
+      const medBed = median(beds);
+
+      const wakeSpread = Math.max(...wakes) - Math.min(...wakes);
+      const feedWindowH = Math.max(0, (medLast - medFirst) / 60);
+      const dinnerToBedH = Math.max(0, (medBed - medLast) / 60);
+
+      const lowSunDays = entries.filter(e => e.sun < 15).length;
+      const screenNights = entries.filter(e => e.screens === "Sí").length;
+      const avgEnergy = entries.reduce((s, e) => s + Number(e.energy || 3), 0) / entries.length;
+      const avgSleep = entries.reduce((s, e) => s + Number(e.sleepQ || 3), 0) / entries.length;
+
+      let bottleneck = "Consistencia estable";
+      let rule = "Mantener tus horarios actuales y observar cómo responden energía (1–5) y sueño (1–5) en los días de mayor carga.";
+
+      if (state.context === "femenina" && entries.filter(e => e.thermal === "Frecuentes").length >= 2 && dinnerToBedH <= 2.2) {
+        bottleneck = "Carga digestiva y térmica cercana al descanso nocturno";
+        rule = "Adelantar la cena al menos 30–45 min (dejando >2,5 h antes de acostarte) y mantener el dormitorio fresco y sin pantallas 45 min antes de dormir.";
+      } else if (state.context === "deporte" && entries.filter(e => e.moveSlot === "Noche" && e.moveInt === "Intensa").length >= 2) {
+        bottleneck = "Esfuerzo físico intenso en franja nocturna";
+        rule = "Desplazar al menos 1–2 sesiones intensas a la mañana o primera hora de la tarde, o adelantar la cena post-entreno para mejorar la recuperación nocturna.";
+      } else if (state.context === "turnos") {
+        if (lowSunDays >= Math.ceil(entries.length * 0.5)) {
+          bottleneck = "Baja señal lumínica al iniciar tu bloque activo";
+          rule = "Exponerte a luz exterior (o luz ambiental intensa) durante 15–20 min al iniciar tu vigilia principal y bloquear luz azul antes de dormir.";
+        } else if (dinnerToBedH <= 1.5) {
+          bottleneck = "Ingesta muy pegada al bloque principal de sueño";
+          rule = "Separar al menos 2 horas la última comida fuerte de tu horario de descanso tras el turno.";
+        }
+      } else {
+        if (lowSunDays >= Math.ceil(entries.length * 0.55)) {
+          bottleneck = "Baja señal lumínica matinal";
+          rule = "Añadir al menos 15 minutos de luz exterior/natural en los primeros 30–45 minutos tras despertar durante 5+ días esta semana.";
+        } else if (dinnerToBedH <= 1.5) {
+          bottleneck = "Ventana alimentaria extendida hasta tarde (cena pegada al sueño)";
+          rule = "Adelantar el cierre de la última comida al menos 30 minutos o dejar mínimo 2 horas entre la última ingesta y acostarte.";
+        } else if (wakeSpread > 90 && state.context !== "turnos") {
+          bottleneck = "Oscilación horaria pronunciada entre días (dispersión > 90 min)";
+          rule = "Fijar una hora de despertar con un margen máximo de 30 minutos todos los días, incluidos los días libres.";
+        } else if (screenNights >= Math.ceil(entries.length * 0.55)) {
+          bottleneck = "Estimulación lumínica tardía antes de dormir";
+          rule = "Reducir luz intensa y pantallas en los últimos 30–45 minutos antes de acostarte.";
+        }
+      }
+
+      return {
+        entries,
+        medWake,
+        medFirst,
+        medLast,
+        medBed,
+        wakeSpread,
+        feedWindowH,
+        dinnerToBedH,
+        lowSunDays,
+        screenNights,
+        avgEnergy,
+        avgSleep,
+        bottleneck,
+        rule
+      };
+    }
+
+    function renderMapAndRules() {
+      const analysis = compute24hAnalysis();
+      const grid = document.getElementById("mapMetricsGrid");
+      const strips = document.getElementById("sevenDayStrips");
+      const bBox = document.getElementById("mapBottleneckBox");
+      const lonBox = document.getElementById("contextLongevityBox");
+
+      if (!analysis) {
+        grid.innerHTML = `<div class="metric-box" style="grid-column:1/-1;"><div class="k">Sin registros diarios aún</div><div class="d">Ve a la pestaña <strong>2. Bitácora de 7 Días</strong> y guarda al menos 1 día para generar tu Mapa de 24 Horas.</div></div>`;
+        strips.innerHTML = "";
+        bBox.innerHTML = `<h3>Esperando datos de tu bitácora</h3><p>Registra tus primeros días para identificar el cuello de botella real de tu semana.</p>`;
+        lonBox.innerHTML = "";
+        drawClockSvg(435, 510, 1260, 1410);
+        return;
+      }
+
+      grid.innerHTML = `
+        <div class="metric-box">
+          <div class="k">Despertar Mediano</div>
+          <div class="v">${minsToTime(analysis.medWake)}</div>
+          <div class="d">Amplitud semanal: ${Math.round(analysis.wakeSpread)} min</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Ventana Alimentaria</div>
+          <div class="v">${analysis.feedWindowH.toFixed(1)} h</div>
+          <div class="d">${minsToTime(analysis.medFirst)} – ${minsToTime(analysis.medLast)}</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Margen Cena → Sueño</div>
+          <div class="v">${analysis.dinnerToBedH.toFixed(1)} h</div>
+          <div class="d">Acostarse: ${minsToTime(analysis.medBed)}</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Energía / Sueño Medio</div>
+          <div class="v">${analysis.avgEnergy.toFixed(1)} / ${analysis.avgSleep.toFixed(1)}</div>
+          <div class="d">Sobre escala 1–5 (${analysis.entries.length} días)</div>
+        </div>
+      `;
+
+      drawClockSvg(analysis.medWake, analysis.medFirst, analysis.medLast, analysis.medBed);
+
+      strips.innerHTML = analysis.entries.map(e => {
+        const wPct = (timeToMins(e.wake) / 1440) * 100;
+        let bMin = timeToMins(e.bed);
+        if (bMin <= timeToMins(e.wake)) bMin = 1440;
+        const bPct = (bMin / 1440) * 100;
+        const f1Pct = (timeToMins(e.firstMeal) / 1440) * 100;
+        const f2Pct = (timeToMins(e.lastMeal) / 1440) * 100;
+        return `
+          <div class="day-strip">
+            <span class="day-strip-label">Día ${e.day}</span>
+            <div class="timeline-24" title="Despertar ${e.wake} · Comidas ${e.firstMeal}-${e.lastMeal} · Dormir ${e.bed}">
+              <div class="bar-awake" style="left:${wPct}%; width:${Math.max(5, bPct - wPct)}%;"></div>
+              <div class="bar-food" style="left:${f1Pct}%; width:${Math.max(3, f2Pct - f1Pct)}%;"></div>
+              ${e.sun >= 15 ? `<div class="dot-sun" style="left:${Math.min(96, wPct + 1.5)}%;"></div>` : ""}
+            </div>
+            <span style="width:74px; text-align:right; color:var(--text-muted);">${e.wake}–${e.bed}</span>
+          </div>`;
+      }).join("");
+
+      bBox.innerHTML = `
+        <h3>Cuello de botella detectado: ${analysis.bottleneck}</h3>
+        <p><strong>Única regla recomendada para los próximos 7 días:</strong> ${analysis.rule}</p>
+      `;
+
+      if (state.context === "femenina") {
+        lonBox.innerHTML = `
+          <div class="card" style="background:var(--primary-light); border-color:#bfd7e6; margin:0;">
+            <h3 style="margin:0 0 6px; font-size:0.96rem; color:var(--primary);">Tres pilares de longevidad femenina (complemento a tu pauta médica)</h3>
+            <ul style="margin:0; padding-left:18px; font-size:0.86rem;">
+              <li><strong>Margen térmico y digestivo nocturno:</strong> cenas ligeras y tempranas reducen picos térmicos nocturnos y favorecen continuidad del sueño.</li>
+              <li><strong>Regulación autonómica diaria:</strong> luz natural matinal + cierre de pantallas ayudan a bajar la reactividad del sistema nervioso al final del día.</li>
+              <li><strong>Continuidad del estímulo de fuerza:</strong> adaptar la intensidad según tu descanso real sin abandonar el hábito semanal.</li>
+            </ul>
+          </div>`;
+      } else if (state.context === "deporte") {
+        lonBox.innerHTML = `
+          <div class="card" style="background:var(--primary-light); border-color:#bfd7e6; margin:0;">
+            <h3 style="margin:0 0 6px; font-size:0.96rem; color:var(--primary);">Lectura de rendimiento y recuperación</h3>
+            <p style="margin:0; font-size:0.86rem;">Cruza tus días de mayor disponibilidad energética con la franja de entrenamiento y verifica que las cenas post-entreno mantengan suficiente margen antes del sueño.</p>
+          </div>`;
+      } else {
+        lonBox.innerHTML = "";
+      }
+    }
+
+    function drawClockSvg(wakeM, firstM, lastM, bedM) {
+      const svg = document.getElementById("clockSvg");
+      const cx = 130, cy = 130, rOuter = 98, rInner = 74;
+
+      function polar(mins, r) {
+        const angle = ((mins % 1440) / 1440) * 2 * Math.PI - Math.PI / 2;
+        return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+      }
+
+      function arcPath(startM, endM, r) {
+        let s = ((startM % 1440) + 1440) % 1440;
+        let e = ((endM % 1440) + 1440) % 1440;
+        let diff = e - s;
+        if (diff <= 0) diff += 1440;
+        const p1 = polar(s, r);
+        const p2 = polar(s + diff, r);
+        const large = diff > 720 ? 1 : 0;
+        return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+
+      const sunPt = polar(wakeM + 20, rOuter);
+
+      svg.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="#dbe3ec" stroke-width="14" />
+        <path d="${arcPath(wakeM, bedM, rOuter)}" fill="none" stroke="#93c5fd" stroke-width="14" stroke-linecap="round" />
+        <path d="${arcPath(firstM, lastM, rInner)}" fill="none" stroke="#2a7f62" stroke-width="10" stroke-linecap="round" />
+        <circle cx="${sunPt.x.toFixed(1)}" cy="${sunPt.y.toFixed(1)}" r="6" fill="#d97706" />
+        <text x="${cx}" y="20" text-anchor="middle" font-size="11" fill="#526477" font-weight="700">00h</text>
+        <text x="244" y="${cy + 4}" text-anchor="middle" font-size="11" fill="#526477" font-weight="700">06h</text>
+        <text x="${cx}" y="250" text-anchor="middle" font-size="11" fill="#526477" font-weight="700">12h</text>
+        <text x="16" y="${cy + 4}" text-anchor="middle" font-size="11" fill="#526477" font-weight="700">18h</text>
+        <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12" fill="#1b4965" font-weight="700">Mapa 24h</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10" fill="#526477">${minsToTime(wakeM)} → ${minsToTime(bedM)}</text>
+      `;
+    }
+
+    function buildReportText() {
+      const diag = getDiagnosticScores();
+      const an = compute24hAnalysis();
+      const code = generateCronoTransferCode();
+      const vol = state.volunteer || { name: "No indicado", email: "No indicado" };
+      const ctxName = CONTEXT_INFO[state.context].name;
+
+      let lines = [
+        "=== INFORME CRONOFASE · SINCRONIZACIÓN CIRCADIANA 7D ===",
+        `Participante: ${vol.name} (${vol.email})`,
+        `Contexto: ${ctxName}`,
+        "",
+        "1. DIAGNÓSTICO BASAL (IDC 0–54)",
+        `- IDC Total: ${diag.total.toFixed(1)} / 54 (${diag.level})`,
+        `- Sub-índices -> Luz: ${diag.luz.toFixed(1)} | Comidas: ${diag.com.toFixed(1)} | Movimiento: ${diag.mov.toFixed(1)} | Sueño: ${diag.sue.toFixed(1)}`,
+        `- Prioridad Semana 1: ${diag.priority.label}`,
+        ""
+      ];
+
+      if (an) {
+        lines.push(
+          "2. SÍNTESIS DE BITÁCORA (7 DÍAS)",
+          `- Días registrados: ${an.entries.length} / 7`,
+          `- Despertar mediano: ${minsToTime(an.medWake)} (amplitud: ${Math.round(an.wakeSpread)} min)`,
+          `- Ventana de comidas: ${minsToTime(an.medFirst)} – ${minsToTime(an.medLast)} (${an.feedWindowH.toFixed(1)} h)`,
+          `- Acostarse mediano: ${minsToTime(an.medBed)} (margen cena->sueño: ${an.dinnerToBedH.toFixed(1)} h)`,
+          `- Energía media: ${an.avgEnergy.toFixed(1)}/5 | Sueño medio: ${an.avgSleep.toFixed(1)}/5`,
+          "",
+          "3. CUELLO DE BOTELLA Y REGLA SEMANAL",
+          `- Cuello de botella: ${an.bottleneck}`,
+          `- Regla próxima semana: ${an.rule}`
+        );
+      } else {
+        lines.push("2. BITÁCORA DE 7 DÍAS: Aún sin días registrados.");
+      }
+
+      if (code) {
+        lines.push(
+          "",
+          "4. CÓDIGO PRIVADO PARA CRONOFASE FASE 2",
+          code
+        );
+      }
+
+      return lines.join("\n");
+    }
+
+    function sendReportByEmail() {
+      const vol = state.volunteer || { name: "Participante" };
+      const subject = encodeURIComponent(`Informe Cronofase 7D · ${vol.name}`);
+      const body = encodeURIComponent(buildReportText());
+      window.location.href = `mailto:${TARGET_EMAIL}?subject=${subject}&body=${body}`;
+    }
+
+    async function copyFullReport() {
+      const text = buildReportText();
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          alert("Informe copiado al portapapeles correctamente.");
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          alert("Informe copiado al portapapeles correctamente.");
+          return;
+        }
+      } catch (e) {}
+
+      document.getElementById("copyModalText").value = text;
+      document.getElementById("copyModal").classList.add("open");
+    }
+
+    function selectAndCopyModal() {
+      const ta = document.getElementById("copyModalText");
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+    }
+
+    function closeCopyModal() {
+      document.getElementById("copyModal").classList.remove("open");
+    }
+
+    function printCleanReport() {
+      try {
+        window.print();
+      } catch (e) {
+        const win = window.open("", "_blank");
+        if (win) {
+          win.document.write(`<pre style="font-family:sans-serif; white-space:pre-wrap; padding:24px;">${buildReportText()}</pre>`);
+          win.document.close();
+          win.print();
+        }
+      }
+    }
+
+    function resetAllData() {
+      if (!confirm("¿Seguro que quieres borrar las respuestas y los días guardados en este navegador?")) return;
+      const keepVol = state.volunteer;
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state.volunteer = keepVol;
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      checkVolunteerGate();
+      setContext(state.context);
+      renderQuestions();
+      renderLogsTable();
+      renderMapAndRules();
+      renderCronoCodeBoxes();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
